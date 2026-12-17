@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width:1020px;">
+    <div class="text-center mx-auto mb-5" style="max-width:640px;">
+      <span class="tai-pill mb-2">Get in Touch</span>
+      <h1 class="display-5 fw-bold mb-2">Contact TalentAI</h1>
+      <p class="text-muted">Questions about enterprise onboarding, custom skill vocabularies, or technical support? Send us a message.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="tai-card p-4 h-100 text-white" style="background:linear-gradient(155deg,#172554 0%,#4C1D95 100%);">
+          <h2 class="h5 fw-bold text-white mb-3">Recruitment Support &amp; Inquiries</h2>
+          <p class="small text-light opacity-75 mb-4">Our team typically responds within one business day for HR platform onboarding and technical questions.</p>
+          <ul class="list-unstyled small d-grid gap-3 mb-0">
+            <li class="d-flex align-items-center gap-2"><i data-lucide="mail" class="text-info" style="width:18px;"></i> hello@talentai.platform</li>
+            <li class="d-flex align-items-center gap-2"><i data-lucide="phone" class="text-info" style="width:18px;"></i> +1 (415) 555-0199</li>
+            <li class="d-flex align-items-center gap-2"><i data-lucide="map-pin" class="text-info" style="width:18px;"></i> 548 Market St, San Francisco, CA</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="tai-card p-4 h-100">
+          <form method="post" action="{{ url_for('public.contact') }}" data-loading-btn="contactSubmitBtn">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="contactName" class="form-label small fw-semibold">Your Name</label>
+                <input type="text" class="form-control" id="contactName" name="name" placeholder="Jordan Taylor" required>
+              </div>
+              <div class="col-md-6">
+                <label for="contactEmail" class="form-label small fw-semibold">Email Address</label>
+                <input type="email" class="form-control" id="contactEmail" name="email" placeholder="jordan@company.com" required>
+              </div>
+              <div class="col-12">
+                <label for="contactSubject" class="form-label small fw-semibold">Subject</label>
+                <input type="text" class="form-control" id="contactSubject" name="subject" placeholder="HR Team Onboarding / Demo Question">
+              </div>
+              <div class="col-12">
+                <label for="contactMessage" class="form-label small fw-semibold">Message</label>
+                <textarea class="form-control" id="contactMessage" name="message" rows="4" placeholder="Tell us how we can help..." required></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" id="contactSubmitBtn" class="btn btn-tai-primary px-4">Send Message</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

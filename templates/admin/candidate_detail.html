@@ -1,0 +1,128 @@
+{% extends "admin_base.html" %}
+{% block title %}Candidate Details – HR Admin – TalentAI{% endblock %}
+{% block page_title %}{{ resume.candidate.name if resume.candidate and resume.candidate.name else resume.filename }}{% endblock %}
+{% block page_subtitle %}Extracted profile, verified skills, transparent score breakdown, and document preview{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <a href="{{ url_for('admin.candidates') }}" class="btn btn-tai-outline btn-sm">&larr; Back to All Candidates</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('user.download_resume', resume_id=resume.id) }}" class="btn btn-tai-outline btn-sm">
+      <i data-lucide="download" style="width:14px;height:14px;" class="me-1"></i> Download Resume
+    </a>
+    <a href="{{ url_for('user.download_report', resume_id=resume.id) }}" class="btn btn-tai-primary btn-sm">
+      <i data-lucide="file-down" style="width:14px;height:14px;" class="me-1"></i> Analysis Report
+    </a>
+    {% if resume.processing_status in ['failed', 'ocr_required', 'queued'] %}
+      <form method="post" action="{{ url_for('admin.retry_job', resume_id=resume.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-warning btn-sm">Retry Job</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('user.delete_resume', resume_id=resume.id) }}" onsubmit="return confirm('Delete this candidate record permanently?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="redirect_to" value="admin">
+      <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+    </form>
+  </div>
+</div>
+
+<!-- Profile Summary -->
+{% set conf = resume.candidate.confidence if resume.candidate else {} %}
+<div class="tai-card p-4 mb-4">
+  <div class="row g-3">
+    <div class="col-md-3">
+      <div class="small text-muted">Candidate Name <span class="confidence-badge conf-{{ (conf.get('name') or {}).get('level', 'not_found') }}">{{ (conf.get('name') or {}).get('level', 'not_found') }}</span></div>
+      <div class="fw-bold mt-1">{{ resume.candidate.name if resume.candidate and resume.candidate.name else 'Not Detected' }}</div>
+    </div>
+    <div class="col-md-3">
+      <div class="small text-muted">Email <span class="confidence-badge conf-{{ (conf.get('email') or {}).get('level', 'not_found') }}">{{ (conf.get('email') or {}).get('level', 'not_found') }}</span></div>
+      <div class="fw-bold mt-1 text-break">{{ resume.candidate.email if resume.candidate and resume.candidate.email else 'Not Detected' }}</div>
+    </div>
+    <div class="col-md-3">
+      <div class="small text-muted">Phone <span class="confidence-badge conf-{{ (conf.get('phone') or {}).get('level', 'not_found') }}">{{ (conf.get('phone') or {}).get('level', 'not_found') }}</span></div>
+      <div class="fw-bold mt-1">{{ resume.candidate.phone if resume.candidate and resume.candidate.phone else 'Not Detected' }}</div>
+    </div>
+    <div class="col-md-3">
+      <div class="small text-muted">Uploaded By / Status</div>
+      <div class="fw-semibold mt-1">{{ resume.owner.display_name if resume.owner else 'Unknown' }} &middot; <span class="status-pill status-{{ resume.processing_status }}">{{ resume.processing_status.replace('_', ' ') }}</span></div>
+    </div>
+  </div>
+</div>
+
+{% if resume.score %}
+{% set exp = resume.score.explanation %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="tai-card p-4 h-100 text-center">
+      <h2 class="h6 fw-bold mb-2">Score Breakdown</h2>
+      <div style="height:230px;"><canvas id="adminCandRadar"></canvas></div>
+      <div class="h3 fw-bold mt-2 mb-0 text-tai-purple">Overall: {{ "%.1f"|format(resume.score.overall_score) }}/100</div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Detected Skills &amp; Quality Insights</h2>
+      {% if grouped_skills %}
+        {% for cat, slist in grouped_skills.items() %}
+          <div class="mb-2">
+            <span class="small fw-semibold text-muted me-2">{{ cat }}:</span>
+            {% for s in slist %}<span class="skill-chip">{{ s }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted">No technical skills matched.</p>
+      {% endif %}
+      <hr>
+      <p class="small text-muted mb-2">{{ exp.get('quality_summary', '') }}</p>
+      <div class="small"><strong>Missing Sections:</strong> {{ exp.get('missing_sections', [])|join(', ') or 'None' }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Extracted Resume Text Preview</h2>
+      {% if resume.extracted_text %}
+        <pre class="bg-light border rounded-3 p-3 small mb-0" style="max-height:360px;overflow:auto;white-space:pre-wrap;">{{ resume.extracted_text }}</pre>
+      {% else %}
+        <p class="small text-muted mb-0">{{ resume.error_message or 'No extracted text stored.' }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Pipeline Event History</h2>
+      <ul class="list-group list-group-flush small">
+        {% for ev in events %}
+        <li class="list-group-item px-0">
+          <div class="d-flex justify-content-between">
+            <span class="font-monospace fw-semibold">{{ ev.event_type }}</span>
+            <span class="badge bg-{{ 'success' if ev.event_status == 'success' else ('warning text-dark' if ev.event_status == 'warning' else 'danger') }}">{{ ev.event_status }}</span>
+          </div>
+          <div class="text-muted mt-1">{{ ev.event_details }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    {% if resume.score %}
+      window.TalentCharts.radarScoreChart(
+        "adminCandRadar",
+        {{ resume.score.impact_score }},
+        {{ resume.score.brevity_score }},
+        {{ resume.score.style_score }},
+        {{ resume.score.soft_skills_score }}
+      );
+    {% endif %}
+  });
+</script>
+{% endblock %}

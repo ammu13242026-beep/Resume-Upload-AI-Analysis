@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}About – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width:1020px;">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <span class="tai-pill mb-2">Our Mission</span>
+        <h1 class="display-5 fw-bold mb-3">About TalentAI</h1>
+        <p class="lead text-muted mb-3">
+          TalentAI combines intelligent recruitment technology with transparent software engineering to help candidates showcase their strengths and help HR teams discover great talent faster.
+        </p>
+        <p class="text-muted mb-0">
+          Every stage of our event-driven pipeline is designed for clarity, security, and human-in-the-loop oversight.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="rounded-4 overflow-hidden shadow-lg border">
+          <img src="{{ url_for('static', filename='img/about-team.jpg') }}" class="img-fluid w-100" alt="TalentAI diverse team collaborating">
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="tai-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-2">Transparent Heuristic NLP</h2>
+          <p class="small text-muted mb-0">
+            Rather than claiming simple pattern matching is autonomous AI, TalentAI documents its methodology openly: deterministic regex-based entity &amp; skill extraction paired with a configurable weighted scoring rubric (Impact 35%, Brevity 20%, Style 25%, Soft Skills 20%).
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="tai-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-2">Fairness, Privacy &amp; Accountability</h2>
+          <ul class="small text-muted mb-0 d-grid gap-2 ps-3">
+            <li>Never evaluates age, gender, ethnicity, religion, disability, or protected traits.</li>
+            <li>Confidence indicators highlight where human verification is recommended.</li>
+            <li>Resume scores serve strictly as advisory quality signals, never automated rejections.</li>
+            <li>Role-based isolation protects every candidate document.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

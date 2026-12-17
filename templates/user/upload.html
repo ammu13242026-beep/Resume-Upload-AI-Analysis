@@ -1,0 +1,80 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Upload Resume – TalentAI{% endblock %}
+{% block page_title %}Resume Upload &amp; Extraction{% endblock %}
+{% block page_subtitle %}Supported formats: PDF, DOCX, and TXT up to 5 MB{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="tai-card p-4">
+      <h2 class="h5 fw-bold mb-1">Upload Candidate Resume</h2>
+      <p class="small text-muted mb-4">Your file is validated for format integrity, processed through our event-driven extraction pipeline, and stored privately.</p>
+
+      <form id="taiUploadForm" method="post" action="{{ url_for('user.upload_resume') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" id="resumeFileInput" name="resume_file" accept=".pdf,.docx,.txt" class="d-none">
+
+        <div id="taiDropZone" class="drop-zone mb-3" role="button" tabindex="0" aria-label="Upload resume file">
+          <div class="feature-icon-box mx-auto mb-3">
+            <i data-lucide="file-up" style="width:24px;height:24px;"></i>
+          </div>
+          <h3 class="h6 fw-bold mb-1">Drop your PDF, DOCX, or TXT resume here</h3>
+          <p class="small text-muted mb-2">or click anywhere inside this card to choose a file</p>
+          <span class="badge bg-white text-dark border">Max size: 5.0 MB</span>
+        </div>
+
+        <div id="selectedFileInfo" class="alert alert-light border small d-none"></div>
+        <div id="uploadErrorAlert" class="alert alert-danger small d-none"></div>
+
+        <div id="uploadProgressWrap" class="mb-3 d-none">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span id="uploadProgressLabel">Preparing upload...</span>
+          </div>
+          <div class="progress" style="height:10px;">
+            <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-tai-purple" style="width:15%;"></div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" id="uploadSubmitBtn" class="btn btn-tai-primary px-4">
+            <i data-lucide="play" style="width:16px;height:16px;" class="me-1"></i> Start Extraction &amp; Scoring
+          </button>
+          <a id="viewAnalysisBtn" href="#" class="btn btn-tai-cyan d-none">Open Full Analysis &rarr;</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div id="pipelineStatusCard" class="tai-card p-4 mb-4 d-none">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold mb-0">Live Event-Driven Pipeline</h2>
+        <span class="badge bg-primary-subtle text-primary">Real-Time</span>
+      </div>
+      <ul id="pipelineEventsList" class="list-group list-group-flush"></ul>
+    </div>
+
+    <div class="tai-card p-4">
+      <h2 class="h6 fw-bold mb-3">Processing Guarantees</h2>
+      <ul class="list-unstyled small text-muted d-grid gap-3 mb-0">
+        <li class="d-flex gap-2">
+          <i data-lucide="shield-check" class="text-success flex-shrink-0" style="width:18px;height:18px;"></i>
+          <span><strong>Private Storage:</strong> Only you and authorized HR Admins can inspect your uploaded documents.</span>
+        </li>
+        <li class="d-flex gap-2">
+          <i data-lucide="scan-line" class="text-info flex-shrink-0" style="width:18px;height:18px;"></i>
+          <span><strong>Scanned PDF Protection:</strong> Image-only PDFs are flagged with an explicit OCR notice rather than producing fake 0-skill results.</span>
+        </li>
+        <li class="d-flex gap-2">
+          <i data-lucide="scale" class="text-primary flex-shrink-0" style="width:18px;height:18px;"></i>
+          <span><strong>Transparent Heuristic Rubric:</strong> Impact (35%), Brevity (20%), Style (25%), and Soft Skills (20%) with zero demographic profiling.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

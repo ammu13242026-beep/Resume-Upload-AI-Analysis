@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Register – TalentAI{% endblock %}
+{% block content %}
+<section class="auth-split-container">
+  <div class="container-fluid px-0">
+    <div class="row g-0 min-vh-100">
+      <!-- Left Split Visual Panel -->
+      <div class="col-lg-6 auth-visual-panel d-none d-lg-flex flex-column justify-content-between p-5">
+        <div>
+          <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(6,182,212,0.18);color:#67E8F9;">
+            Start Free Candidate Account
+          </span>
+          <h2 class="display-6 fw-bold text-white mb-3">Empower Your Career With Transparent Resume Intelligence.</h2>
+          <p class="text-light opacity-75 mb-4" style="max-width:460px;">
+            Upload PDF, DOCX, or TXT resumes, detect key technical skills, and receive explainable quality scores in seconds.
+          </p>
+        </div>
+        <div class="my-auto text-center">
+          <img src="{{ url_for('static', filename='img/auth-visual.jpg') }}" class="img-fluid" style="max-height:360px;object-fit:cover;" alt="TalentAI career growth illustration">
+        </div>
+        <div class="small text-light opacity-75">
+          <i data-lucide="sparkles" class="me-1 text-info" style="width:16px;"></i> Instant skill extraction &amp; downloadable reports
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5" style="background:#F8FAFC;">
+        <div class="tai-card p-4 p-md-5 w-100" style="max-width:520px;">
+          <div class="text-center mb-4">
+            <h1 class="h3 fw-bold mb-1">Create Your Account</h1>
+            <p class="small text-muted mb-0">Join TalentAI to analyze resumes and track career readiness</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.register') }}" data-loading-btn="registerSubmitBtn">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="full_name" class="form-label fw-semibold small">Full Name</label>
+              <input type="text" class="form-control" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" placeholder="Alex Rivera" required>
+            </div>
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold small">Username</label>
+              <input type="text" class="form-control" id="username" name="username" value="{{ form_data.get('username', '') }}" placeholder="alex_rivera" minlength="3" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold small">Email Address</label>
+              <input type="email" class="form-control" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="alex@example.com" required>
+            </div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="regPassword" class="form-label fw-semibold small">Password (min 8 chars)</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" id="regPassword" name="password" minlength="8" required>
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="regPassword" aria-label="Show password">
+                    <i data-lucide="eye" style="width:17px;height:17px;"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="confirm_password" class="form-label fw-semibold small">Confirm Password</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" required>
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="confirm_password" aria-label="Show confirm password">
+                    <i data-lucide="eye" style="width:17px;height:17px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="submit" id="registerSubmitBtn" class="btn btn-tai-primary w-100 py-2">Create Account</button>
+          </form>
+
+          <p class="text-center small text-muted mt-4 mb-0">
+            Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold" style="color:#7C3AED;">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

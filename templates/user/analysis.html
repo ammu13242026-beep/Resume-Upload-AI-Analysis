@@ -1,0 +1,291 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Resume Analysis – TalentAI{% endblock %}
+{% block page_title %}Resume Intelligence Analysis{% endblock %}
+{% block page_subtitle %}{{ resume.filename if resume else 'No resume selected yet' }}{% endblock %}
+
+{% block content %}
+{% if not resume %}
+  <div class="tai-card p-5 text-center">
+    <h2 class="h5 fw-bold mb-2">No Analyzed Resume Available Yet</h2>
+    <p class="text-muted mb-4">Upload a PDF, DOCX, or TXT resume to inspect extracted skills, candidate metadata, and your explainable score breakdown.</p>
+    <a href="{{ url_for('user.upload_resume') }}" class="btn btn-tai-primary">Upload Resume Now</a>
+  </div>
+{% else %}
+
+  <!-- Top Action Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div class="d-flex align-items-center gap-2">
+      <span class="status-pill status-{{ resume.processing_status }}">{{ resume.processing_status.replace('_', ' ') }}</span>
+      <span class="small text-muted">Uploaded {{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M UTC') if resume.uploaded_at else '' }}</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('user.download_report', resume_id=resume.id) }}" class="btn btn-tai-primary btn-sm">
+        <i data-lucide="file-down" style="width:15px;height:15px;" class="me-1"></i> Download Analysis Report
+      </a>
+      <a href="{{ url_for('user.export_candidate_json', resume_id=resume.id) }}" class="btn btn-tai-outline btn-sm">
+        <i data-lucide="braces" style="width:15px;height:15px;" class="me-1"></i> Export Candidate Details
+      </a>
+      <a href="{{ url_for('user.upload_resume') }}" class="btn btn-tai-cyan btn-sm">
+        <i data-lucide="plus" style="width:15px;height:15px;" class="me-1"></i> Upload Another Resume
+      </a>
+    </div>
+  </div>
+
+  {% if resume.processing_status == 'ocr_required' %}
+    <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h2 class="h6 fw-bold mb-1">OCR Required for Scanned PDF</h2>
+      <p class="mb-2">{{ resume.error_message }}</p>
+      <p class="small mb-0">Tip: Export your resume as a searchable PDF, DOCX, or plain TXT file and upload again.</p>
+    </div>
+  {% elif resume.processing_status == 'failed' %}
+    <div class="alert alert-danger border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h2 class="h6 fw-bold mb-1">Processing Failed</h2>
+      <p class="mb-3">{{ resume.error_message }}</p>
+      <form method="post" action="{{ url_for('user.retry_resume', resume_id=resume.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm">Retry Processing</button>
+      </form>
+    </div>
+  {% elif resume.processing_status in ['queued', 'processing'] %}
+    <div class="alert alert-info border-0 shadow-sm rounded-4 p-4 mb-4" id="livePendingAlert" data-status-url="{{ url_for('api.resume_status', resume_id=resume.id) }}">
+      <div class="d-flex align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <strong>Resume is currently moving through the extraction pipeline...</strong>
+      </div>
+      <div class="small mt-1">This page will automatically refresh once scoring completes.</div>
+    </div>
+  {% endif %}
+
+  <!-- Candidate Profile Card with Confidence Indicators -->
+  <div class="tai-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h2 class="h6 fw-bold mb-0">Extracted Candidate Profile</h2>
+      <span class="small text-muted">Heuristic extraction &mdash; verify extracted values before official use</span>
+    </div>
+    {% set conf = resume.candidate.confidence if resume.candidate else {} %}
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted">Candidate Name</span>
+            {% set c_name = conf.get('name', {}) %}
+            <span class="confidence-badge conf-{{ c_name.get('level', 'not_found') }}">{{ c_name.get('level', 'not_found') }}</span>
+          </div>
+          <div class="fw-bold">{{ resume.candidate.name if resume.candidate and resume.candidate.name else 'Not Detected' }}</div>
+          <div class="text-muted mt-1" style="font-size:0.72rem;">{{ c_name.get('note', '') }}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted">Email Address</span>
+            {% set c_email = conf.get('email', {}) %}
+            <span class="confidence-badge conf-{{ c_email.get('level', 'not_found') }}">{{ c_email.get('level', 'not_found') }}</span>
+          </div>
+          <div class="fw-bold text-break">{{ resume.candidate.email if resume.candidate and resume.candidate.email else 'Not Detected' }}</div>
+          <div class="text-muted mt-1" style="font-size:0.72rem;">{{ c_email.get('note', '') }}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted">Phone Number</span>
+            {% set c_phone = conf.get('phone', {}) %}
+            <span class="confidence-badge conf-{{ c_phone.get('level', 'not_found') }}">{{ c_phone.get('level', 'not_found') }}</span>
+          </div>
+          <div class="fw-bold">{{ resume.candidate.phone if resume.candidate and resume.candidate.phone else 'Not Detected' }}</div>
+          <div class="text-muted mt-1" style="font-size:0.72rem;">{{ c_phone.get('note', '') }}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <div class="small text-muted mb-1">Resume File</div>
+          <div class="fw-bold text-break">{{ resume.filename }}</div>
+          <div class="mt-2">
+            <a href="{{ url_for('user.download_resume', resume_id=resume.id) }}" class="small fw-semibold text-tai-purple">Download Original &darr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if resume.score %}
+  {% set exp = resume.score.explanation %}
+  <!-- Score Analysis -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="tai-card p-4 h-100 text-center">
+        <h2 class="h6 fw-bold mb-1">Overall Talent Quality Score</h2>
+        <p class="small text-muted mb-3">Weighted Heuristic Model (0–100)</p>
+        <div style="height:240px;"><canvas id="analysisRadarChart"></canvas></div>
+        <div class="display-5 fw-bold mt-2 text-tai-purple">{{ "%.1f"|format(resume.score.overall_score) }} <span class="fs-6 text-muted">/ 100</span></div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="tai-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Component Score Breakdown &amp; Explainable Factors</h2>
+
+        {% set comps = [
+          ("Impact Score", resume.score.impact_score, (resume.score.weights.get('impact', 0.35)*100)|round|int, "#7C3AED", exp.get('factors', {}).get('impact', [])),
+          ("Brevity Score", resume.score.brevity_score, (resume.score.weights.get('brevity', 0.20)*100)|round|int, "#06B6D4", exp.get('factors', {}).get('brevity', [])),
+          ("Style Score", resume.score.style_score, (resume.score.weights.get('style', 0.25)*100)|round|int, "#10B981", exp.get('factors', {}).get('style', [])),
+          ("Soft Skills Score", resume.score.soft_skills_score, (resume.score.weights.get('soft_skills', 0.20)*100)|round|int, "#F59E0B", exp.get('factors', {}).get('soft_skills', []))
+        ] %}
+
+        {% for label, val, wt, col, flist in comps %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-semibold small">{{ label }} <span class="text-muted">(Weight {{ wt }}%)</span></span>
+            <span class="fw-bold small">{{ "%.1f"|format(val) }}/100</span>
+          </div>
+          <div class="progress mb-1" style="height:8px;">
+            <div class="progress-bar" style="width:{{ val }}%;background:{{ col }};"></div>
+          </div>
+          <ul class="list-unstyled mb-0 text-muted" style="font-size:0.78rem;">
+            {% for f in flist %}<li>&bull; {{ f }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+
+        <div class="alert alert-light border small mb-0 mt-3">
+          <i data-lucide="info" style="width:14px;height:14px;" class="me-1 text-primary"></i>
+          {{ exp.get('method_notice', '') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Analysis -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="tai-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Detected Technical Skills ({{ resume.candidate.skills|length if resume.candidate else 0 }})</h2>
+        {% if grouped_skills %}
+          {% for cat in categories %}
+            {% if grouped_skills.get(cat) %}
+              <div class="mb-3">
+                <div class="small fw-semibold text-muted mb-1">{{ cat }}</div>
+                <div class="d-flex flex-wrap gap-2">
+                  {% for sname in grouped_skills.get(cat) %}
+                    <span class="skill-chip">{{ sname }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No technical skills from the active 24-skill vocabulary were matched in this document.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="tai-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Skill Category Distribution</h2>
+        {% if category_counts %}
+          <div style="height:240px;"><canvas id="analysisSkillsDoughnut"></canvas></div>
+        {% else %}
+          <div class="text-center text-muted py-5 small">No category breakdown available.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality Summary, Strengths, Improvements & Missing Sections -->
+  <div class="tai-card p-4 mb-4">
+    <h2 class="h6 fw-bold mb-2">Resume Quality Summary</h2>
+    <p class="small text-muted mb-3">{{ exp.get('quality_summary', '') }}</p>
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-success-subtle bg-opacity-50 h-100">
+          <h3 class="h6 fw-bold text-success mb-2">Resume Strengths</h3>
+          <ul class="small mb-0 ps-3">
+            {% for item in exp.get('strengths', []) %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-warning-subtle bg-opacity-50 h-100">
+          <h3 class="h6 fw-bold text-warning-emphasis mb-2">Areas for Improvement</h3>
+          <ul class="small mb-0 ps-3">
+            {% for item in exp.get('areas_for_improvement', []) %}<li>{{ item }}</li>{% else %}<li>No major weak spots flagged.</li>{% endfor %}
+          </ul>
+          <div class="mt-2 pt-2 border-top small">
+            <strong>Missing Recommended Sections:</strong>
+            {{ exp.get('missing_sections', [])|join(', ') or 'None' }}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <h3 class="h6 fw-bold text-primary mb-2">Personalized Suggestions</h3>
+          <ul class="small mb-0 ps-3">
+            {% for item in exp.get('suggestions', []) %}<li>{{ item }}</li>{% else %}<li>Resume structure looks clean!</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Event-Driven Processing Audit Log -->
+  <div class="tai-card p-4">
+    <h2 class="h6 fw-bold mb-3">Event-Driven Pipeline Audit Log</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light small">
+          <tr><th>Event Type</th><th>Status</th><th>Details</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody class="small">
+          {% for ev in events %}
+          <tr>
+            <td class="font-monospace fw-semibold">{{ ev.event_type }}</td>
+            <td><span class="badge bg-{{ 'success' if ev.event_status == 'success' else ('warning text-dark' if ev.event_status == 'warning' else 'danger') }}">{{ ev.event_status }}</span></td>
+            <td class="text-muted">{{ ev.event_details }}</td>
+            <td class="text-muted">{{ ev.created_at.strftime('%Y-%m-%d %H:%M:%S') if ev.created_at else '' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    {% if resume and resume.score %}
+      window.TalentCharts.radarScoreChart(
+        "analysisRadarChart",
+        {{ resume.score.impact_score }},
+        {{ resume.score.brevity_score }},
+        {{ resume.score.style_score }},
+        {{ resume.score.soft_skills_score }}
+      );
+    {% endif %}
+    {% if category_counts %}
+      window.TalentCharts.doughnutChart(
+        "analysisSkillsDoughnut",
+        {{ category_counts.keys()|list|tojson }},
+        {{ category_counts.values()|list|tojson }}
+      );
+    {% endif %}
+
+    const pending = document.getElementById("livePendingAlert");
+    if (pending) {
+      const url = pending.dataset.statusUrl;
+      const poll = setInterval(async () => {
+        try {
+          const r = await fetch(url);
+          const d = await r.json();
+          if (["completed", "failed", "ocr_required"].includes(d.processing_status)) {
+            clearInterval(poll);
+            window.location.reload();
+          }
+        } catch {}
+      }, 900);
+    }
+  });
+</script>
+{% endblock %}

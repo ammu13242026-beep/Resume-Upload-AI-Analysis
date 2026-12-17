@@ -1,0 +1,170 @@
+{% extends "admin_base.html" %}
+{% block title %}HR Overview – TalentAI Enterprise{% endblock %}
+{% block page_title %}HR Analytics Overview{% endblock %}
+{% block page_subtitle %}Live candidate pipeline metrics, skill trends, and quality distributions{% endblock %}
+
+{% block content %}
+<!-- Data Source Distinction Banner -->
+<div class="alert alert-light border shadow-sm rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 py-2 px-3 small">
+  <div>
+    <i data-lucide="database" style="width:15px;height:15px;" class="me-1 text-primary"></i>
+    <strong>Live Pipeline Data:</strong> {{ kpis.user_uploaded_count }} user-uploaded resume(s) &middot; {{ kpis.sample_count }} seeded demo sample(s).
+  </div>
+  <a href="{{ url_for('admin.candidates') }}" class="fw-semibold text-tai-purple">Open Candidate Table &rarr;</a>
+</div>
+
+<!-- 5 Required KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted">Total Candidates</span>
+        <i data-lucide="users" class="text-primary" style="width:18px;height:18px;"></i>
+      </div>
+      <div class="h2 fw-bold mb-0">{{ kpis.total_candidates }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted">Total Resumes</span>
+        <i data-lucide="files" class="text-info" style="width:18px;height:18px;"></i>
+      </div>
+      <div class="h2 fw-bold mb-0">{{ kpis.total_resumes }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted">Successfully Processed</span>
+        <i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i>
+      </div>
+      <div class="h2 fw-bold mb-0 text-success">{{ kpis.completed }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted">Average Resume Score</span>
+        <i data-lucide="gauge" style="width:18px;height:18px;" class="text-tai-purple"></i>
+      </div>
+      <div class="h2 fw-bold mb-0 text-tai-purple">{{ kpis.avg_score }}<span class="fs-6 text-muted fw-normal">/100</span></div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted">Processing Failures / OCR</span>
+        <i data-lucide="alert-circle" class="text-danger" style="width:18px;height:18px;"></i>
+      </div>
+      <div class="h2 fw-bold mb-0 text-danger">{{ kpis.failures }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 Interactive Chart.js Analytics Panels -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Resume Upload Trends</h2>
+      <div style="height:230px;"><canvas id="adminUploadTrends"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Top Identified Skills</h2>
+      <div style="height:230px;"><canvas id="adminTopSkills"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Candidate Skill Distribution</h2>
+      <div style="height:230px;"><canvas id="adminCategoryDist"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Score Distribution</h2>
+      <div style="height:230px;"><canvas id="adminScoreDist"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Resume Processing Status</h2>
+      <div style="height:230px;"><canvas id="adminStatusDist"></canvas></div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="tai-card p-4">
+      <h2 class="h6 fw-bold mb-3">Monthly Candidate Activity</h2>
+      <div style="height:210px;"><canvas id="adminMonthlyActivity"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Candidates & Live Pipeline Events -->
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="tai-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Candidates</h2>
+        <a href="{{ url_for('admin.candidates') }}" class="small fw-semibold text-tai-purple">Manage All &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small">
+            <tr><th>Candidate</th><th>Score</th><th>Status</th><th class="text-end">Detail</th></tr>
+          </thead>
+          <tbody class="small">
+            {% for r in recent_resumes %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.candidate.name if r.candidate and r.candidate.name else r.filename }}</div>
+                <div class="text-muted" style="font-size:0.75rem;">{{ r.candidate.email if r.candidate and r.candidate.email else 'No email extracted' }}</div>
+              </td>
+              <td class="fw-bold">{{ "%.1f"|format(r.score.overall_score) if r.score else '—' }}</td>
+              <td><span class="status-pill status-{{ r.processing_status }}">{{ r.processing_status.replace('_', ' ') }}</span></td>
+              <td class="text-end"><a href="{{ url_for('admin.candidate_detail', resume_id=r.id) }}" class="btn btn-sm btn-tai-outline py-0 px-2">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No candidate resumes uploaded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Recent Processing Events</h2>
+      <ul class="list-group list-group-flush small">
+        {% for ev in recent_events %}
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="font-monospace fw-semibold">{{ ev.event_type }}</div>
+            <div class="text-muted" style="font-size:0.76rem;">Resume #{{ ev.resume_id }} &middot; {{ ev.event_details }}</div>
+          </div>
+          <span class="badge bg-{{ 'success' if ev.event_status == 'success' else ('warning text-dark' if ev.event_status == 'warning' else 'danger') }}">{{ ev.event_status }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item px-0 text-muted">No pipeline events recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const c = {{ charts|tojson }};
+    window.TalentCharts.lineChart("adminUploadTrends", c.upload_trends.labels, c.upload_trends.values, "Uploads", "#06B6D4");
+    window.TalentCharts.barChart("adminTopSkills", c.top_skills.labels, c.top_skills.values, "Candidates", "#7C3AED");
+    window.TalentCharts.doughnutChart("adminCategoryDist", c.category_distribution.labels, c.category_distribution.values);
+    window.TalentCharts.barChart("adminScoreDist", c.score_distribution.labels, c.score_distribution.values, "Candidates", "#10B981");
+    window.TalentCharts.doughnutChart("adminStatusDist", c.processing_status.labels, c.processing_status.values, ["#10B981", "#06B6D4", "#7C3AED", "#F59E0B", "#EF4444"]);
+    window.TalentCharts.barChart("adminMonthlyActivity", c.monthly_activity.labels, c.monthly_activity.values, "Resumes", "#172554");
+  });
+</script>
+{% endblock %}

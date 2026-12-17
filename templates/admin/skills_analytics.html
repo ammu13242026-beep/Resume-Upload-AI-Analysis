@@ -1,0 +1,85 @@
+{% extends "admin_base.html" %}
+{% block title %}Skills Analytics – HR Admin – TalentAI{% endblock %}
+{% block page_title %}Skills Analytics &amp; Configurable Vocabulary{% endblock %}
+{% block page_subtitle %}Analyze skill demand across {{ total_analyzed }} completed resumes and customize tracked skills{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Skill Frequency Across Talent Pool</h2>
+      <div style="height:260px;"><canvas id="skillsFreqChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Add Skill to Vocabulary</h2>
+      <form method="post" action="{{ url_for('admin.skills_analytics') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add_skill">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Technical Skill Name</label>
+          <input type="text" class="form-control" name="skill_name" placeholder="e.g., TypeScript, Terraform, FastAPI" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category</label>
+          <select class="form-select" name="skill_category">
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-tai-primary w-100">Add Technical Skill</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="tai-card p-4">
+  <h2 class="h6 fw-bold mb-3">Tracked Skill Vocabulary ({{ skills|length }} skills)</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light small">
+        <tr><th>Skill Name</th><th>Category</th><th>Matches</th><th>Status</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody class="small">
+        {% for sk in skills %}
+        <tr>
+          <td class="fw-semibold">{{ sk.skill_name }}</td>
+          <td>{{ sk.skill_category }}</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ freq.get(sk.skill_name, 0) }}</span></td>
+          <td>
+            <span class="badge bg-{{ 'success' if sk.is_active else 'secondary' }}">{{ 'Active' if sk.is_active else 'Paused' }}</span>
+          </td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('admin.skills_analytics') }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle_skill">
+              <input type="hidden" name="skill_id" value="{{ sk.id }}">
+              <button type="submit" class="btn btn-sm btn-tai-outline py-0 px-2">{{ 'Pause' if sk.is_active else 'Enable' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    {% set top_sk = freq.most_common(12) %}
+    {% if top_sk %}
+      window.TalentCharts.barChart(
+        "skillsFreqChart",
+        {{ top_sk|map(attribute=0)|list|tojson }},
+        {{ top_sk|map(attribute=1)|list|tojson }},
+        "Candidates",
+        "#7C3AED"
+      );
+    {% endif %}
+  });
+</script>
+{% endblock %}

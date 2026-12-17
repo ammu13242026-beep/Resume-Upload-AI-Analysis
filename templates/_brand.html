@@ -1,0 +1,25 @@
+{% macro talentai_logo(size=36, dark=false, show_subtext=false) %}
+<span class="d-inline-flex align-items-center gap-2">
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="taiMarkGrad{{ size }}{{ 'D' if dark else 'L' }}" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#7C3AED"/>
+        <stop offset="100%" stop-color="#06B6D4"/>
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill="{{ '#0F172A' if dark else '#172554' }}"/>
+    <path d="M16 44C22 33 30 27 42 24" stroke="url(#taiMarkGrad{{ size }}{{ 'D' if dark else 'L' }})" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="6" fill="url(#taiMarkGrad{{ size }}{{ 'D' if dark else 'L' }})"/>
+    <path d="M45 14L47.5 19.5L53 22L47.5 24.5L45 30L42.5 24.5L37 22L42.5 19.5L45 14Z" fill="#06B6D4"/>
+    <circle cx="44" cy="42" r="4" fill="#EDE9FE"/>
+  </svg>
+  {% if show_subtext %}
+    <span>
+      <span class="tai-logo-text {{ 'text-white' if dark else '' }} d-block lh-1">Talent<span>AI</span></span>
+      <small class="text-info" style="font-size:0.68rem;">HR ENTERPRISE</small>
+    </span>
+  {% else %}
+    <span class="tai-logo-text {{ 'text-white' if dark else '' }}">Talent<span>AI</span></span>
+  {% endif %}
+</span>
+{% endmacro %}

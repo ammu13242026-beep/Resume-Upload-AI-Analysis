@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}How It Works – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:720px;">
+      <span class="tai-pill mb-2">Event-Driven Pipeline</span>
+      <h1 class="display-5 fw-bold mb-3">How TalentAI Processes Every Resume</h1>
+      <p class="text-muted lead">An asynchronous, fault-tolerant workflow emitting traceable events at every milestone.</p>
+    </div>
+
+    <div class="row g-4">
+      {% set stages = [
+        ("resume.uploaded & resume.validation.completed", "1. Upload & Validation", "Files are checked for allowed extensions (.pdf, .docx, .txt), size limits (5 MB), and binary header signatures before receiving a randomized UUID filename in protected storage."),
+        ("resume.text.extracted", "2. Text Extraction & Cleaning", "PyPDF2, python-docx, or UTF-8 decoders extract clean text. Scanned PDFs with fewer than 30 alphanumeric characters trigger an explicit OCR-required status."),
+        ("candidate.profile.extracted", "3. Candidate Profile Parsing", "Regex-based NLP identifies Candidate Name, Email, and Phone alongside confidence indicators (High, Medium, Low) so reviewers know what requires verification."),
+        ("candidate.skills.identified", "4. Technical Skill Detection", "Text is matched case-insensitively against the database-backed configurable skill vocabulary across 6 technical categories without duplicates."),
+        ("resume.scoring.completed", "5. Explainable Scoring & Reporting", "The weighted rubric computes Impact, Brevity, Style, Soft Skills, and Overall Score (0–100), generating strengths, missing sections, and downloadable reports.")
+      ] %}
+      {% for ev, title, desc in stages %}
+      <div class="col-12">
+        <div class="tai-card p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div>
+            <span class="badge bg-primary-subtle text-primary font-monospace mb-2">{{ ev }}</span>
+            <h2 class="h5 fw-bold mb-1">{{ title }}</h2>
+            <p class="text-muted mb-0">{{ desc }}</p>
+          </div>
+          <i data-lucide="arrow-right-circle" class="text-primary d-none d-md-block flex-shrink-0" style="width:28px;height:28px;"></i>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

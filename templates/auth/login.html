@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Login – TalentAI{% endblock %}
+{% block content %}
+<section class="auth-split-container">
+  <div class="container-fluid px-0">
+    <div class="row g-0 min-vh-100">
+      <!-- Left Split Visual Panel -->
+      <div class="col-lg-6 auth-visual-panel d-none d-lg-flex flex-column justify-content-between p-5">
+        <div>
+          <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(6,182,212,0.18);color:#67E8F9;">
+            TalentAI Recruitment Intelligence
+          </span>
+          <h2 class="display-6 fw-bold text-white mb-3">Welcome Back to Smarter Hiring &amp; Career Insights.</h2>
+          <p class="text-light opacity-75 mb-4" style="max-width:460px;">
+            Access your personal resume analyzer, inspect skill breakdowns, or manage enterprise candidate pipelines in one secure workspace.
+          </p>
+        </div>
+        <div class="my-auto text-center">
+          <img src="{{ url_for('static', filename='img/auth-visual.jpg') }}" class="img-fluid" style="max-height:360px;object-fit:cover;" alt="TalentAI neural talent discovery illustration">
+        </div>
+        <div class="small text-light opacity-75">
+          <i data-lucide="shield-check" class="me-1 text-info" style="width:16px;"></i> Role-based access control &middot; Protected resume storage
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5" style="background:#F8FAFC;">
+        <div class="tai-card p-4 p-md-5 w-100" style="max-width:480px;">
+          <div class="text-center mb-4">
+            <h1 class="h3 fw-bold mb-1">Sign In to TalentAI</h1>
+            <p class="small text-muted mb-0">Enter your credentials to access your Candidate or HR Admin portal</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" data-loading-btn="loginSubmitBtn">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="identifier" class="form-label fw-semibold small">Email or Username</label>
+              <input type="text" class="form-control" id="identifier" name="identifier" placeholder="you@example.com" required autofocus>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold small">Password</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Show password">
+                  <i data-lucide="eye" style="width:17px;height:17px;"></i>
+                </button>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                <label class="form-check-label small" for="remember">Keep me signed in</label>
+              </div>
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="btn btn-tai-primary w-100 py-2">Sign In</button>
+          </form>
+
+          <div class="mt-4 p-3 rounded-3 border small" style="background:#EDE9FE;">
+            <div class="fw-bold mb-2" style="color:#172554;">Demo Accounts (Ready to Test)</div>
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+              <div class="text-truncate"><strong>HR Admin:</strong> <code>hr.admin@talentai.local</code> / <code>AdminPass123!</code></div>
+              <button type="button" class="btn btn-sm btn-light border py-0 px-2 flex-shrink-0" onclick="fillDemo('hr.admin@talentai.local','AdminPass123!')">Fill</button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <div class="text-truncate"><strong>Candidate:</strong> <code>candidate@talentai.local</code> / <code>CandidatePass123!</code></div>
+              <button type="button" class="btn btn-sm btn-light border py-0 px-2 flex-shrink-0" onclick="fillDemo('candidate@talentai.local','CandidatePass123!')">Fill</button>
+            </div>
+          </div>
+
+          <p class="text-center small text-muted mt-4 mb-0">
+            New to TalentAI? <a href="{{ url_for('auth.register') }}" class="fw-semibold" style="color:#7C3AED;">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fillDemo(email, pw) {
+    document.getElementById("identifier").value = email;
+    document.getElementById("password").value = pw;
+  }
+</script>
+{% endblock %}

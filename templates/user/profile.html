@@ -1,0 +1,83 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Profile &amp; Settings – TalentAI{% endblock %}
+{% block page_title %}My Profile &amp; Account Settings{% endblock %}
+{% block page_subtitle %}Manage account information, password security, and data retention{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tai-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Account Information</h2>
+      <form method="post" action="{{ url_for('user.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_profile">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username</label>
+          <input type="text" class="form-control bg-light" value="{{ current_user.username }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Full Name</label>
+          <input type="text" class="form-control" name="full_name" value="{{ current_user.full_name or '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Address</label>
+          <input type="email" class="form-control" name="email" value="{{ current_user.email }}" required>
+        </div>
+        <div class="mb-3 small text-muted">
+          Role: <span class="badge bg-primary-subtle text-primary">{{ current_user.role }}</span> &middot;
+          Stored Resumes: <strong>{{ resume_count }}</strong>
+        </div>
+        <button type="submit" class="btn btn-tai-primary">Save Profile Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6" id="settings">
+    <div class="tai-card p-4 mb-4 {% if active_tab == 'settings' %}border-primary{% endif %}">
+      <h2 class="h6 fw-bold mb-3">Change Password</h2>
+      <form method="post" action="{{ url_for('user.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="change_password">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="currPwInput">Current Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="currPwInput" name="current_password" required>
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="currPwInput" aria-label="Show password">
+              <i data-lucide="eye" style="width:17px;height:17px;"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="newPwInput">New Password (min 8 chars)</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="newPwInput" name="new_password" minlength="8" required>
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="newPwInput" aria-label="Show password">
+              <i data-lucide="eye" style="width:17px;height:17px;"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="confPwInput">Confirm New Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="confPwInput" name="confirm_password" minlength="8" required>
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="confPwInput" aria-label="Show password">
+              <i data-lucide="eye" style="width:17px;height:17px;"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-tai-outline">Update Password</button>
+      </form>
+    </div>
+
+    <div class="tai-card p-4 border-danger border-opacity-25">
+      <h2 class="h6 fw-bold text-danger mb-2">Data Retention &amp; Deletion Control</h2>
+      <p class="small text-muted mb-3">Permanently purge all {{ resume_count }} resume files and extracted candidate profiles associated with your account.</p>
+      <form method="post" action="{{ url_for('user.profile') }}" onsubmit="return confirm('Permanently delete all your uploaded resumes and analyses?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="purge_resumes">
+        <button type="submit" class="btn btn-outline-danger btn-sm" {% if resume_count == 0 %}disabled{% endif %}>Delete All My Uploaded Resumes</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "admin_base.html" %}
+{% block title %}Talent Insights – HR Admin – TalentAI{% endblock %}
+{% block page_title %}Talent Insights &amp; Quality Leaderboard{% endblock %}
+{% block page_subtitle %}Component score averages across {{ total_scored }} evaluated resumes{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted">Avg Impact (35%)</div><div class="h3 fw-bold mb-0 text-primary">{{ avg_components.impact }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted">Avg Brevity (20%)</div><div class="h3 fw-bold mb-0 text-info">{{ avg_components.brevity }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted">Avg Style (25%)</div><div class="h3 fw-bold mb-0 text-success">{{ avg_components.style }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted">Avg Soft Skills (20%)</div><div class="h3 fw-bold mb-0 text-warning">{{ avg_components.soft_skills }}</div></div></div>
+</div>
+
+<div class="tai-card p-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">Highest-Scoring Resumes (Heuristic Quality Ranking)</h2>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small">
+        <tr><th>Rank</th><th>Candidate</th><th>Overall</th><th>Impact</th><th>Brevity</th><th>Style</th><th>Soft Skills</th><th>Top Skills</th><th class="text-end">View</th></tr>
+      </thead>
+      <tbody class="small">
+        {% for res in top_candidates %}
+        <tr>
+          <td><span class="badge bg-dark rounded-pill">#{{ loop.index }}</span></td>
+          <td class="fw-semibold">{{ res.candidate.name if res.candidate and res.candidate.name else res.filename }}</td>
+          <td class="fw-bold text-tai-purple">{{ "%.1f"|format(res.score.overall_score) }}</td>
+          <td>{{ "%.1f"|format(res.score.impact_score) }}</td>
+          <td>{{ "%.1f"|format(res.score.brevity_score) }}</td>
+          <td>{{ "%.1f"|format(res.score.style_score) }}</td>
+          <td>{{ "%.1f"|format(res.score.soft_skills_score) }}</td>
+          <td>
+            {% if res.candidate %}
+              {% for sk in res.candidate.skills[:3] %}<span class="skill-chip" style="font-size:0.7rem;">{{ sk.skill_name }}</span>{% endfor %}
+            {% endif %}
+          </td>
+          <td class="text-end"><a href="{{ url_for('admin.candidate_detail', resume_id=res.id) }}" class="btn btn-sm btn-tai-outline py-0 px-2">Inspect</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center py-4 text-muted">No completed resumes scored yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-info border-0 rounded-4 shadow-sm small mb-0">
+  <strong>Responsible Recruitment Reminder:</strong> Heuristic quality scores measure structural clarity, measurable action statements, and vocabulary coverage. Never use automated resume scores as a sole hiring or rejection decision.
+</div>
+{% endblock %}

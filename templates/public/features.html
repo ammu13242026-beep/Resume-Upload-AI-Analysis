@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Features – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:740px;">
+      <span class="tai-pill mb-2">Platform Capabilities</span>
+      <h1 class="display-5 fw-bold mb-3">Modern AI Recruitment Intelligence</h1>
+      <p class="text-muted lead">From automated multi-format parsing to transparent weighted scoring, skill matching, and enterprise HR analytics.</p>
+    </div>
+
+    <div class="row g-4">
+      {% set cards = [
+        ("file-search", "AI Resume Screening", "Automatically analyze and evaluate PDF, DOCX, and TXT resumes, including OCR alerts for scanned image PDFs."),
+        ("user-check", "Smart Candidate Matching", "Match candidates with suitable job opportunities using verified technical skill clusters and structured profiles."),
+        ("workflow", "Intelligent Recruitment", "Event-driven processing pipeline emitting auditable status updates, retries, and duplicate prevention."),
+        ("cpu", "Skill Assessment", "Case-insensitive, deduplicated matching across 24+ configurable skills in 6 technical categories."),
+        ("bar-chart-3", "Talent Analytics", "Interactive Chart.js dashboards tracking upload trends, skill distributions, score buckets, and leaderboards."),
+        ("compass", "Career Recommendations", "Actionable feedback across Impact, Brevity, Style, and Soft Skills to guide continuous candidate growth.")
+      ] %}
+      {% for icon, title, desc in cards %}
+      <div class="col-md-6 col-lg-4">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="feature-icon-box mb-3"><i data-lucide="{{ icon }}" style="width:24px;height:24px;"></i></div>
+          <h2 class="h5 fw-bold mb-2">{{ title }}</h2>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="{{ url_for('user.upload_resume') }}" class="btn btn-tai-primary btn-lg px-4 me-2">Try Resume Analyzer</a>
+      <a href="{{ url_for('public.services') }}" class="btn btn-tai-outline btn-lg px-4">Explore Services</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

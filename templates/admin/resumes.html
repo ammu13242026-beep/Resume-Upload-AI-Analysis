@@ -1,0 +1,63 @@
+{% extends "admin_base.html" %}
+{% block title %}Resume Management – HR Admin – TalentAI{% endblock %}
+{% block page_title %}Resume Management &amp; Job Queue{% endblock %}
+{% block page_subtitle %}Monitor extraction statuses, retry failed or OCR-flagged files, and manage storage{% endblock %}
+
+{% block content %}
+<div class="tai-card p-3 mb-4 d-flex flex-wrap gap-2">
+  <a href="{{ url_for('admin.resumes') }}" class="btn btn-sm {{ 'btn-tai-primary' if not status else 'btn-tai-outline' }}">All</a>
+  {% for st in ['completed', 'queued', 'processing', 'ocr_required', 'failed'] %}
+    <a href="{{ url_for('admin.resumes', status=st) }}" class="btn btn-sm {{ 'btn-tai-primary' if status == st else 'btn-tai-outline' }}">{{ st.replace('_', ' ')|title }}</a>
+  {% endfor %}
+</div>
+
+<div class="tai-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small text-uppercase text-muted">
+        <tr>
+          <th>ID</th>
+          <th>Filename</th>
+          <th>Owner</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Error / Note</th>
+          <th>Uploaded</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        {% for res in resumes %}
+        <tr>
+          <td>#{{ res.id }}</td>
+          <td class="fw-semibold">{{ res.filename }}</td>
+          <td>{{ res.owner.username if res.owner else '—' }}</td>
+          <td>{{ "%.1f"|format((res.file_size or 0) / 1024) }} KB</td>
+          <td><span class="status-pill status-{{ res.processing_status }}">{{ res.processing_status.replace('_', ' ') }}</span></td>
+          <td class="text-muted" style="max-width:260px;">{{ res.error_message or 'OK' }}</td>
+          <td class="text-muted text-nowrap">{{ res.uploaded_at.strftime('%Y-%m-%d %H:%M') if res.uploaded_at else '' }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{{ url_for('admin.candidate_detail', resume_id=res.id) }}" class="btn btn-sm btn-tai-outline py-1 px-2">Inspect</a>
+              {% if res.processing_status in ['failed', 'ocr_required', 'queued'] %}
+              <form method="post" action="{{ url_for('admin.retry_job', resume_id=res.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-warning py-1 px-2">Retry</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('user.delete_resume', resume_id=res.id) }}" onsubmit="return confirm('Delete resume #{{ res.id }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="redirect_to" value="admin">
+                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No resumes in this status filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

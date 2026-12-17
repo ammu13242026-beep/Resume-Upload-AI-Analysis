@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Services – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:720px;">
+      <span class="tai-pill mb-2">Recruitment &amp; Career Services</span>
+      <h1 class="display-5 fw-bold mb-3">End-to-End Talent Intelligence Services</h1>
+      <p class="text-muted lead">Tailored workflows for individual job seekers, growing HR teams, and enterprise recruiting operations.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="feature-icon-box mb-3"><i data-lucide="scan-text"></i></div>
+          <h2 class="h5 fw-bold mb-2">Automated Candidate Screening</h2>
+          <p class="text-muted small mb-3">Ingest high volumes of PDF, DOCX, and TXT resumes through an asynchronous event pipeline with automatic contact parsing and skill extraction.</p>
+          <a href="{{ url_for('user.upload_resume') }}" class="small fw-semibold" style="color:#7C3AED;">Launch Resume Screener &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="feature-icon-box mb-3"><i data-lucide="layers"></i></div>
+          <h2 class="h5 fw-bold mb-2">HR Talent Pool &amp; Skill Analytics</h2>
+          <p class="text-muted small mb-3">Search, filter, and segment candidates by technical skill, quality score range, or upload date, and export clean CSV reports safely.</p>
+          <a href="{{ url_for('admin.overview') if current_user.is_authenticated and current_user.is_admin else url_for('auth.login', next='/admin') }}" class="small fw-semibold" style="color:#7C3AED;">Open HR Command Center &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="feature-icon-box mb-3"><i data-lucide="award"></i></div>
+          <h2 class="h5 fw-bold mb-2">Candidate Quality Coaching</h2>
+          <p class="text-muted small mb-3">Receive transparent scoring across Impact (35%), Brevity (20%), Style (25%), and Soft Skills (20%) along with downloadable HTML and JSON reports.</p>
+          <a href="{{ url_for('auth.register') }}" class="small fw-semibold" style="color:#7C3AED;">Create Candidate Account &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="feature-icon-box mb-3"><i data-lucide="sliders-horizontal"></i></div>
+          <h2 class="h5 fw-bold mb-2">Custom Rubric &amp; Taxonomy Configuration</h2>
+          <p class="text-muted small mb-3">HR administrators can dynamically add or toggle tracked technical skills and customize rubric weightings to align with hiring priorities.</p>
+          <a href="{{ url_for('public.pricing') }}" class="small fw-semibold" style="color:#7C3AED;">View Deployment Plans &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+Elena Gomez
+elena.gomez@webstudio.io | (512) 555-0174 | Austin, TX
+
+OBJECTIVE
+Full-stack web developer specializing in PHP, JavaScript, React, HTML, CSS, and relational databases.
+
+TECHNICAL SKILLS
+PHP, JavaScript, HTML, CSS, React, Node.js, MySQL, Git, AWS
+
+PROJECTS & EXPERIENCE
+Web Developer | PixelForge Studio (2020 - Present)
+- Developed 15+ responsive client web portals with React, PHP, and MySQL, increasing mobile conversion by 31%.
+- Partnered with UX designers and clients in agile sprints to deliver accessible interfaces ahead of schedule.
+- Resolved front-end performance bottlenecks, improving Lighthouse scores from 64 to 95.
+
+EDUCATION
+B.A. in Computer Information Systems, Texas State University

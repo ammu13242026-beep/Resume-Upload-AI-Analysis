@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}TalentAI – Discover Talent. Empower Careers. Transform Hiring with AI.{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="tai-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="tai-highlight-badge mb-3">
+          <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
+          AI-Powered Recruitment &amp; Talent Intelligence
+        </span>
+        <h1 class="display-4 fw-bold mb-3 lh-sm" style="color:#172554;">
+          Discover Talent. Empower Careers. <span class="tai-gradient-text">Transform Hiring with AI.</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+          TalentAI simplifies recruitment and talent management by combining automated resume parsing, technical skill detection, transparent scoring, and enterprise HR analytics into one unified platform.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('user.upload_resume') }}" class="btn btn-tai-primary btn-lg px-4">
+            <i data-lucide="rocket" style="width:18px;height:18px;" class="me-2"></i>Get Started
+          </a>
+          <a href="#features" class="btn btn-tai-outline btn-lg px-4">
+            <i data-lucide="compass" style="width:18px;height:18px;" class="me-2"></i>Explore Features
+          </a>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-4 small text-muted">
+          <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" class="text-success" style="width:16px;height:16px;"></i> PDF, DOCX &amp; TXT Screening</span>
+          <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" class="text-success" style="width:16px;height:16px;"></i> 24-Skill Taxonomy</span>
+          <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" class="text-success" style="width:16px;height:16px;"></i> Explainable Scoring</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-visual-wrapper">
+          <div class="hero-image-card">
+            <img src="{{ url_for('static', filename='img/hero-recruitment.jpg') }}" alt="AI-powered recruitment professionals reviewing candidate talent intelligence dashboard">
+          </div>
+          <!-- Floating Live Metric Card 1 -->
+          <div class="hero-float-card hero-float-top d-none d-sm-block">
+            <div class="d-flex align-items-center gap-2">
+              <span class="rounded-3 p-2" style="background:#EDE9FE;color:#7C3AED;">
+                <i data-lucide="cpu" style="width:18px;height:18px;"></i>
+              </span>
+              <div>
+                <div class="fw-bold small" style="color:#172554;">Skills Matched</div>
+                <div class="text-muted" style="font-size:0.74rem;">Python &middot; React &middot; AWS &middot; Docker</div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating Live Metric Card 2 -->
+          <div class="hero-float-card hero-float-bottom d-none d-sm-block">
+            <div class="d-flex align-items-center gap-3">
+              <div>
+                <div class="small text-muted" style="font-size:0.72rem;">Talent Score</div>
+                <div class="h4 fw-bold mb-0" style="color:#7C3AED;">88.4<span class="fs-6 text-muted fw-normal">/100</span></div>
+              </div>
+              <span class="badge rounded-pill" style="background:#CFFAFE;color:#0E7490;">Top Match</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Animated Platform Metrics -->
+<section class="py-4 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <span class="badge rounded-pill" style="background:#EDE9FE;color:#6D28D9;">
+        <i data-lucide="bar-chart-2" style="width:13px;height:13px;" class="me-1"></i>
+        Platform Benchmarks (Illustrative Demo Figures)
+      </span>
+      <span class="small text-muted">
+        Live Local Pipeline: <strong>{{ live_counts.resumes }}</strong> analyzed resumes &middot; <strong>{{ live_counts.skills_vocab }}</strong> active skills
+      </span>
+    </div>
+    <div class="row g-3 text-center">
+      {% for key, stat in demo_stats.items() %}
+      <div class="col-6 col-lg-3">
+        <div class="p-3 rounded-4 border" style="background:#F8FAFC;">
+          <div class="h2 fw-bold mb-1" style="color:#172554;" data-count-target="{{ stat.value }}" data-count-suffix="{{ stat.suffix or '+' }}">0</div>
+          <div class="small text-muted fw-medium">{{ stat.label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 3. Features Section (6 Core Cards) -->
+<section id="features" class="py-5 my-3">
+  <div class="container">
+    <div class="text-center mx-auto mb-5 reveal-on-scroll" style="max-width:680px;">
+      <span class="tai-pill mb-2">Intelligent Platform Features</span>
+      <h2 class="fw-bold display-6 mb-2">Smart Recruitment Tools Built for Scale</h2>
+      <p class="text-muted">Empower hiring teams and job seekers with structured extraction, unbiased evaluation, and real-time analytics.</p>
+    </div>
+
+    <div class="row g-4">
+      {% set features_list = [
+        ("file-search", "AI Resume Screening", "Automatically analyze and evaluate candidate resumes across PDF, DOCX, and TXT formats with OCR safety detection.", url_for('user.upload_resume')),
+        ("user-check", "Smart Candidate Matching", "Match candidates with suitable job opportunities using structured skill profiles and configurable taxonomy tags.", url_for('public.services')),
+        ("workflow", "Intelligent Recruitment", "Simplify and improve recruitment workflows with an auditable event-driven pipeline and instant status tracking.", url_for('public.how_it_works')),
+        ("cpu", "Skill Assessment", "Evaluate candidate skills and qualifications across 24+ technical domains with transparent confidence indicators.", url_for('public.features')),
+        ("bar-chart-3", "Talent Analytics", "Generate insights and recruitment reports with interactive Chart.js visuals and formula-safe CSV exports.", url_for('admin.overview') if current_user.is_authenticated and current_user.is_admin else url_for('auth.login', next='/admin')),
+        ("compass", "Career Recommendations", "Help candidates discover suitable career opportunities with actionable Impact, Brevity, Style, and Soft Skills feedback.", url_for('user.latest_analysis') if current_user.is_authenticated else url_for('auth.register'))
+      ] %}
+      {% for icon, title, desc, link in features_list %}
+      <div class="col-md-6 col-lg-4 reveal-on-scroll">
+        <a href="{{ link }}" class="tai-card tai-card-hover p-4 d-block h-100 text-reset">
+          <div class="feature-icon-box mb-3">
+            <i data-lucide="{{ icon }}" style="width:24px;height:24px;"></i>
+          </div>
+          <h3 class="h5 fw-bold mb-2">{{ title }}</h3>
+          <p class="small text-muted mb-3">{{ desc }}</p>
+          <span class="small fw-semibold" style="color:#7C3AED;">Learn more &rarr;</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. About Us Section -->
+<section id="about" class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 reveal-on-scroll">
+        <div class="rounded-4 overflow-hidden shadow-lg border">
+          <img src="{{ url_for('static', filename='img/about-team.jpg') }}" class="img-fluid w-100" alt="Diverse recruitment and engineering team collaborating with TalentAI analytics">
+        </div>
+      </div>
+      <div class="col-lg-6 reveal-on-scroll">
+        <span class="tai-pill mb-2">About TalentAI</span>
+        <h2 class="fw-bold display-6 mb-3">Connecting Talent &amp; Opportunity Through Transparent Technology</h2>
+        <p class="text-muted mb-3">
+          TalentAI combines structured natural language processing with human-centered recruitment workflows so candidates receive constructive guidance and HR teams make faster, fairer decisions.
+        </p>
+        <p class="text-muted mb-4">
+          Unlike opaque black-box tools, every score and extracted field is explainable, confidence-tagged, and free from demographic bias—keeping hiring professionals firmly in control.
+        </p>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:#EDE9FE;">
+              <div class="fw-bold h5 mb-0" style="color:#172554;">100% Transparent</div>
+              <small class="text-muted">Explainable rubric weights</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:#CFFAFE;">
+              <div class="fw-bold h5 mb-0" style="color:#172554;">Role-Isolated</div>
+              <small class="text-muted">Candidate &amp; HR privacy</small>
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('public.about') }}" class="btn btn-tai-outline">Read Our Story &amp; Ethics</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. How It Works (3-Step Visual Workflow) -->
+<section id="how-it-works" class="py-5 my-3">
+  <div class="container">
+    <div class="text-center mx-auto mb-5 reveal-on-scroll" style="max-width:650px;">
+      <span class="tai-pill mb-2">Simple 3-Step Workflow</span>
+      <h2 class="fw-bold display-6 mb-2">How TalentAI Works</h2>
+      <p class="text-muted">Go from raw resume file to actionable career and recruitment insights in seconds.</p>
+    </div>
+
+    <div class="row g-4 position-relative timeline-connector text-center">
+      <div class="col-lg-4 timeline-step reveal-on-scroll">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="timeline-badge mx-auto mb-3"><i data-lucide="upload-cloud" style="width:24px;height:24px;"></i></div>
+          <div class="small fw-bold text-uppercase mb-1" style="color:#7C3AED;">Step 1</div>
+          <h3 class="h5 fw-bold mb-2">Upload Your Resume</h3>
+          <p class="small text-muted mb-0">Drag and drop your PDF, DOCX, or TXT resume into our secure, format-validated portal.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 timeline-step reveal-on-scroll">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="timeline-badge mx-auto mb-3"><i data-lucide="sparkles" style="width:24px;height:24px;"></i></div>
+          <div class="small fw-bold text-uppercase mb-1" style="color:#06B6D4;">Step 2</div>
+          <h3 class="h5 fw-bold mb-2">AI Analyzes Your Skills &amp; Experience</h3>
+          <p class="small text-muted mb-0">Our event-driven pipeline extracts your profile, identifies technical skills, and evaluates 4 quality pillars.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 timeline-step reveal-on-scroll">
+        <div class="tai-card tai-card-hover p-4 h-100">
+          <div class="timeline-badge mx-auto mb-3"><i data-lucide="target" style="width:24px;height:24px;"></i></div>
+          <div class="small fw-bold text-uppercase mb-1" style="color:#7C3AED;">Step 3</div>
+          <h3 class="h5 fw-bold mb-2">Discover Suitable Career Opportunities</h3>
+          <p class="small text-muted mb-0">Review personalized recommendations, export detailed reports, and connect with matching hiring pipelines.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{{ url_for('public.how_it_works') }}" class="small fw-semibold" style="color:#7C3AED;">Inspect the 5-stage Event-Driven Architecture &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Interactive Score Preview -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 reveal-on-scroll">
+        <span class="tai-pill mb-2">Explainable Scorecard</span>
+        <h2 class="fw-bold display-6 mb-3">Actionable Feedback on Every Dimension</h2>
+        <p class="text-muted mb-4">
+          Resumes are evaluated transparently across <strong>Impact (35%)</strong>, <strong>Brevity (20%)</strong>, <strong>Style (25%)</strong>, and <strong>Soft Skills (20%)</strong>, surfacing missing sections and exact improvement suggestions.
+        </p>
+        <div class="tai-card p-3 mb-4" style="background:#F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold">Sample Candidate Scorecard</span>
+            <span class="badge rounded-pill" style="background:#EDE9FE;color:#6D28D9;">Demo Preview</span>
+          </div>
+          <div class="row g-2 text-center">
+            <div class="col-4"><div class="fw-bold fs-4" style="color:#7C3AED;">86.2</div><small class="text-muted">Overall</small></div>
+            <div class="col-4"><div class="fw-bold fs-5">89.0</div><small class="text-muted">Impact</small></div>
+            <div class="col-4"><div class="fw-bold fs-5">82.5</div><small class="text-muted">Brevity</small></div>
+            <div class="col-6"><div class="fw-bold fs-5">87.0</div><small class="text-muted">Style</small></div>
+            <div class="col-6"><div class="fw-bold fs-5">84.0</div><small class="text-muted">Soft Skills</small></div>
+          </div>
+        </div>
+        <a href="{{ url_for('user.upload_resume') }}" class="btn btn-tai-primary">Analyze My Resume Now</a>
+      </div>
+      <div class="col-lg-7 reveal-on-scroll">
+        <div class="tai-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h6 fw-bold mb-0">Component Score Radar Preview</h3>
+            <span class="small text-muted">0–100 Scale</span>
+          </div>
+          <div style="height:320px;">
+            <canvas id="homeScoreRadar"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Final Call to Action -->
+<section class="py-5 mt-3">
+  <div class="container">
+    <div class="rounded-4 p-5 text-center text-white position-relative overflow-hidden shadow-lg" style="background:linear-gradient(135deg, #172554 0%, #5B21B6 60%, #06B6D4 100%);">
+      <h2 class="display-6 fw-bold text-white mb-3">Ready to Transform Hiring &amp; Career Discovery?</h2>
+      <p class="text-light opacity-75 mx-auto mb-4" style="max-width:620px;">
+        Create an account to evaluate your resume in seconds, or sign in as HR Admin to explore enterprise analytics and CSV reporting.
+      </p>
+      <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light fw-bold btn-lg px-4" style="color:#172554;">Get Started Free</a>
+        <a href="{{ url_for('public.contact') }}" class="btn btn-outline-light btn-lg px-4">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.TalentCharts.radarScoreChart("homeScoreRadar", 89, 82.5, 87, 84);
+  });
+</script>
+{% endblock %}

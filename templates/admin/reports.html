@@ -1,0 +1,72 @@
+{% extends "admin_base.html" %}
+{% block title %}Reports &amp; Exports – HR Admin – TalentAI{% endblock %}
+{% block page_title %}CSV Reports &amp; Data Exports{% endblock %}
+{% block page_subtitle %}Protected admin exports with spreadsheet formula-injection sanitization{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="tai-card p-4 h-100 d-flex flex-column">
+      <div class="feature-icon-box mb-3"><i data-lucide="users"></i></div>
+      <h2 class="h6 fw-bold">All Candidate Records CSV</h2>
+      <p class="small text-muted flex-grow-1">Includes Candidate Name, Email, Phone, Technical Skills, all 4 component scores, Overall Score, Upload Date, and Status.</p>
+      <a href="{{ url_for('admin.export_csv', mode='candidates') }}" class="btn btn-tai-primary btn-sm">Download Candidates CSV</a>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tai-card p-4 h-100 d-flex flex-column">
+      <div class="feature-icon-box mb-3"><i data-lucide="cpu"></i></div>
+      <h2 class="h6 fw-bold">Candidate Skill Lists CSV</h2>
+      <p class="small text-muted flex-grow-1">Normalized row-per-skill export with skill category, candidate contact details, and overall score for BI tools.</p>
+      <a href="{{ url_for('admin.export_csv', mode='skills') }}" class="btn btn-tai-outline btn-sm">Download Skills CSV</a>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tai-card p-4 h-100 d-flex flex-column">
+      <div class="feature-icon-box mb-3"><i data-lucide="bar-chart-2"></i></div>
+      <h2 class="h6 fw-bold">Resume Scoring Report CSV</h2>
+      <p class="small text-muted flex-grow-1">Focused rubric report containing Impact, Brevity, Style, Soft Skills, and Overall Scores for {{ completed_count }} completed resumes.</p>
+      <a href="{{ url_for('admin.export_csv', mode='scores') }}" class="btn btn-tai-outline btn-sm">Download Scoring CSV</a>
+    </div>
+  </div>
+</div>
+
+<div class="tai-card p-4">
+  <h2 class="h6 fw-bold mb-3">Custom Filtered CSV Export Builder</h2>
+  <form method="get" action="{{ url_for('admin.export_csv') }}" class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Report Mode</label>
+      <select class="form-select form-select-sm" name="mode">
+        <option value="candidates">Candidate Summary</option>
+        <option value="skills">Skill Breakdown</option>
+        <option value="scores">Scoring Report</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Filter by Skill</label>
+      <select class="form-select form-select-sm" name="skill">
+        <option value="">All Skills</option>
+        {% for sk in all_skills %}
+          <option value="{{ sk.skill_name }}">{{ sk.skill_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Min Score</label>
+      <input type="number" min="0" max="100" class="form-control form-control-sm" name="min_score" placeholder="e.g. 60">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Status</label>
+      <select class="form-select form-select-sm" name="status">
+        <option value="">Any</option>
+        <option value="completed">Completed</option>
+        <option value="failed">Failed</option>
+        <option value="ocr_required">OCR Required</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="submit" class="btn btn-tai-primary btn-sm w-100">Export Filtered CSV</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

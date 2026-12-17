@@ -1,0 +1,49 @@
+{% extends "admin_base.html" %}
+{% block title %}User Management – HR Admin – TalentAI{% endblock %}
+{% block page_title %}User &amp; Role Management{% endblock %}
+{% block page_subtitle %}Manage standard candidates and HR administrator access controls{% endblock %}
+
+{% block content %}
+<div class="tai-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small text-uppercase text-muted">
+        <tr><th>User</th><th>Email</th><th>Role</th><th>Resumes</th><th>Status</th><th>Joined</th><th class="text-end">Controls</th></tr>
+      </thead>
+      <tbody class="small">
+        {% for row in user_rows %}
+        {% set u = row.user %}
+        <tr>
+          <td class="fw-semibold">{{ u.display_name }} <div class="text-muted" style="font-size:0.74rem;">@{{ u.username }}</div></td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge bg-{{ 'dark' if u.is_admin else 'primary-subtle text-primary' }}">{{ u.role }}</span></td>
+          <td>{{ row.resume_count }}</td>
+          <td><span class="badge bg-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td>
+          <td class="text-muted">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '' }}</td>
+          <td class="text-end">
+            {% if u.id != current_user.id %}
+            <div class="d-inline-flex gap-1">
+              <form method="post" action="{{ url_for('admin.users') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <input type="hidden" name="action" value="toggle_role">
+                <button type="submit" class="btn btn-sm btn-tai-outline py-1 px-2">Switch Role</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.users') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <input type="hidden" name="action" value="toggle_active">
+                <button type="submit" class="btn btn-sm btn-outline-{{ 'danger' if u.is_active else 'success' }} py-1 px-2">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+              </form>
+            </div>
+            {% else %}
+              <span class="text-muted fst-italic">Current Session</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

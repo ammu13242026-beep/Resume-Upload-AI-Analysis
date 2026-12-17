@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Pricing – TalentAI{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:680px;">
+      <span class="tai-pill mb-2">Deployment Tiers</span>
+      <h1 class="display-5 fw-bold mb-3">Simple, Transparent Plans</h1>
+      <p class="text-muted lead">Run TalentAI locally for academic evaluation or scale with PostgreSQL, Redis, and Celery.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-4">
+        <div class="tai-card p-4 h-100 d-flex flex-column">
+          <h2 class="h5 fw-bold">Candidate Free</h2>
+          <div class="display-6 fw-bold my-3">$0 <span class="fs-6 text-muted fw-normal">/ month</span></div>
+          <p class="small text-muted">Ideal for job seekers optimizing resume clarity and skill coverage.</p>
+          <ul class="list-unstyled small d-grid gap-2 mb-4 flex-grow-1">
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> PDF, DOCX &amp; TXT analysis</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> 24-skill detection breakdown</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Downloadable HTML &amp; JSON reports</li>
+          </ul>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-tai-outline w-100">Create Free Account</a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="tai-card p-4 h-100 d-flex flex-column border-primary" style="border-width:2px;">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5 fw-bold mb-0">HR Team Pro</h2>
+            <span class="badge bg-primary">Recommended</span>
+          </div>
+          <div class="display-6 fw-bold my-3">$49 <span class="fs-6 text-muted fw-normal">/ month</span></div>
+          <p class="small text-muted">For recruiting teams needing full candidate search, analytics, and exports.</p>
+          <ul class="list-unstyled small d-grid gap-2 mb-4 flex-grow-1">
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Enterprise HR Admin dashboard</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Multi-filter candidate search &amp; CSV exports</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Custom scoring weights &amp; skill taxonomy</li>
+          </ul>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-tai-primary w-100">Explore HR Demo</a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="tai-card p-4 h-100 d-flex flex-column">
+          <h2 class="h5 fw-bold">Enterprise Cluster</h2>
+          <div class="display-6 fw-bold my-3">Custom</div>
+          <p class="small text-muted">High-throughput Celery + Redis workers with PostgreSQL and SSO.</p>
+          <ul class="list-unstyled small d-grid gap-2 mb-4 flex-grow-1">
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Dedicated Celery worker pool</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> PostgreSQL high availability</li>
+            <li><i data-lucide="check" class="text-success me-1" style="width:15px;"></i> Custom retention &amp; compliance SLAs</li>
+          </ul>
+          <a href="{{ url_for('public.about') }}" class="btn btn-tai-outline w-100">Read Architecture Docs</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
